@@ -71,7 +71,7 @@ class WeatherCalendarCoordinatorTests(unittest.IsolatedAsyncioTestCase):
             return Response()
 
         self.fail_http = False
-        self.entry = module(title='Weather',entry_id='stable',data={'weather_entity':'weather.home','dashboard_details':True,'show_sun':False},options={})
+        self.entry = module(title='Weather',entry_id='stable',data={'feed_token':'synthetic-feed-token','weather_entity':'weather.home','dashboard_details':True,'show_sun':False},options={})
         fake = {
             'aiohttp':module(ClientError=HAError,ClientTimeout=lambda **kw:None,
                              web=module(Response=lambda **kw:module(**kw),HTTPServiceUnavailable=HAError,HTTPNotFound=HAError)),
@@ -154,7 +154,7 @@ class WeatherCalendarCoordinatorTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(coordinator.fresh)
         self.canonical.append({'datetime':'2026-11-01T00:00:00Z','temperature':72,'templow':48})
         self.hass.data={'weather_calendar':{'stable':coordinator}}
-        result=await self.component.WeatherCalendarFeed().get(module(app={'hass':self.hass}),'stable')
+        result=await self.component.WeatherCalendarFeed().get(module(app={'hass':self.hass}),'synthetic-feed-token')
         from icalendar import Calendar
         dates=[event.decoded('DTSTART').isoformat() for event in Calendar.from_ical(result.text).walk('VEVENT')]
         self.assertEqual(dates,['2026-10-26','2026-10-27','2026-10-28','2026-10-29','2026-10-30','2026-10-31','2026-11-01'])

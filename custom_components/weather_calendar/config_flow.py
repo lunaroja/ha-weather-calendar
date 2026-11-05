@@ -1,9 +1,11 @@
 """UI configuration for a weather calendar without new provider credentials."""
+import secrets
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
-from .const import DEFAULTS, DOMAIN
+from .const import DEFAULTS, DOMAIN, CONF_FEED_TOKEN
+from homeassistant.helpers.network import get_url, NoURLAvailableError
 from .text import validate_template
 
 
@@ -38,19 +40,42 @@ def validate(hass, values):
 
 class WeatherCalendarConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
             errors = validate(self.hass, user_input)
             if not errors:
-                return self.async_create_entry(title=user_input["name"], data=user_input)
+                self._pending = {**user_input, CONF_FEED_TOKEN: secrets.token_urlsafe(32)}
+                if user_input["public_feed"]:
+                    return await self.async_step_subscription()
+                return self.async_create_entry(title=user_input["name"], data=self._pending)
         return self.async_show_form(step_id="user", data_schema=schema({**DEFAULTS, **(user_input or {})}), errors=errors)
+
+    async def async_step_subscription(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title=self._pending["name"], data=self._pending)
+        return subscription_form(self, self._pending[CONF_FEED_TOKEN])
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
         return WeatherCalendarOptionsFlow()
+
+
+def subscription_url(hass, token):
+    try:
+        origin = get_url(hass, prefer_external=True)
+    except NoURLAvailableError:
+        origin = ""
+    return f"{origin}/api/weather_calendar/{token}.ics"
+
+
+def subscription_form(flow, token):
+    return flow.async_show_form(
+        step_id="subscription", data_schema=vol.Schema({}),
+        description_placeholders={"subscription_url": subscription_url(flow.hass, token)})
 
 
 class WeatherCalendarOptionsFlow(config_entries.OptionsFlow):
@@ -59,6 +84,25 @@ class WeatherCalendarOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             errors = validate(self.hass, user_input)
             if not errors:
-                return self.async_create_entry(title="", data=user_input)
+                self._rotate = user_input.get("rotate_feed_token", False)
+                self._token = (secrets.token_urlsafe(32) if self._rotate
+                               else self.config_entry.data[CONF_FEED_TOKEN])
+                self._pending = {key: value for key, value in user_input.items() if key in DEFAULTS}
+                if user_input["public_feed"]:
+                    return await self.async_step_subscription()
+                return self._save()
         values = {**DEFAULTS, **self.config_entry.data, **self.config_entry.options, **(user_input or {})}
-        return self.async_show_form(step_id="init", data_schema=schema(values), errors=errors)
+        fields = dict(schema(values).schema)
+        fields[vol.Optional("rotate_feed_token", default=False)] = bool
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)
+
+    def _save(self):
+        if self._rotate:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, data={**self.config_entry.data, CONF_FEED_TOKEN: self._token})
+        return self.async_create_entry(title="", data=self._pending)
+
+    async def async_step_subscription(self, user_input=None):
+        if user_input is not None:
+            return self._save()
+        return subscription_form(self, self._token)

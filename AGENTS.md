@@ -25,6 +25,6 @@ fast-forward pulls for clean checkouts with tracking branches.
 
 This public repository owns the Weather Calendar custom integration, tests and user documentation. Household configuration belongs in the private homeassistant repository. Never copy home coordinates, email, feed URLs, credentials, config-entry IDs or runtime state here.
 
-Validate using CONTRIBUTING.md. Release from main only after tests, hassfest and HACS validation pass. Preserve the weather_calendar domain, version-1 config-entry data/options, entity unique IDs, entry-based feed paths and date UIDs across upgrades. Use only bounded literal templates, never evaluated code or unrestricted HA templates. Keep unauthenticated feed access opt-in and documented.
+Validate using CONTRIBUTING.md. Release from main only after tests, hassfest and HACS validation pass. Preserve the weather_calendar domain, version-1 config-entry data/options, entity unique IDs, token-based feed paths after the documented 1.5.0 migration and date UIDs across upgrades. Use only bounded literal templates, never evaluated code or unrestricted HA templates. Keep unauthenticated feed access opt-in and documented.
 
 This checkout has no permission to control a contributor's live home. Abraham's own live migration must follow the private Home Assistant repository queue, baseline, restoration and verification workflow.

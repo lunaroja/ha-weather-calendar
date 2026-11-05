@@ -2,6 +2,8 @@
 import asyncio
 from datetime import timedelta
 import logging
+import hmac
+import secrets
 from aiohttp import ClientError, ClientTimeout, web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.const import Platform
@@ -10,7 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.sun import get_astral_event_date
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
-from .const import DEFAULTS, DOMAIN
+from .const import DEFAULTS, DOMAIN, CONF_FEED_TOKEN
 from .forecast import build_events, serialize_ics
 from .details import dashboard_details
 from .local_day import add_local_today, has_day, today_request
@@ -123,14 +125,18 @@ class WeatherCalendarCoordinator(DataUpdateCoordinator):
 
 class WeatherCalendarFeed(HomeAssistantView):
     """Explicit opt-in public feed; never exports other HA calendars or tokens."""
-    url = "/api/weather_calendar/{entry_id}.ics"
+    url = "/api/weather_calendar/{token}.ics"
     name = "api:weather_calendar:feed"
     requires_auth = False
 
-    async def get(self, request, entry_id):
+    async def get(self, request, token):
         hass = request.app["hass"]
-        coordinator = hass.data.get(DOMAIN, {}).get(entry_id)
-        if coordinator is None or not coordinator.options["public_feed"]:
+        # Read persisted data on every request so rotation revokes immediately,
+        # even before an options-triggered reload finishes.
+        coordinator = next((item for item in hass.data.get(DOMAIN, {}).values()
+                            if hmac.compare_digest(
+                                item.entry.data[CONF_FEED_TOKEN].encode(), token.encode())), None)
+        if coordinator is None or not coordinator.entry.options.get("public_feed", coordinator.entry.data.get("public_feed", False)):
             raise web.HTTPNotFound()
         if not coordinator.fresh:
             await coordinator.async_request_refresh()
@@ -140,7 +146,7 @@ class WeatherCalendarFeed(HomeAssistantView):
         return web.Response(
             text=serialize_ics(coordinator.data, coordinator.options["name"], coordinator.updated),
             content_type="text/calendar", charset="utf-8",
-            headers={"Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff"})
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 async def async_setup_entry(hass, entry):
@@ -164,3 +170,14 @@ async def async_unload_entry(hass, entry):
         hass.data[DOMAIN].pop(entry.entry_id, None)
         return True
     return False
+
+
+async def async_migrate_entry(hass, entry):
+    """Replace legacy entry-ID capabilities without changing calendar identity."""
+    if entry.version != 1:
+        return False
+    if entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_FEED_TOKEN: secrets.token_urlsafe(32)},
+            minor_version=2)
+    return True

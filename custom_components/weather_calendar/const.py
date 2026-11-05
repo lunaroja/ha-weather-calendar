@@ -1,5 +1,6 @@
 """Weather Calendar constants."""
 DOMAIN = "weather_calendar"
+CONF_FEED_TOKEN = "feed_token"
 DEFAULTS = {
     "name": "Weather Calendar", "weather_entity": "",
     "location": "", "days": 7, "temperature_unit": "source",

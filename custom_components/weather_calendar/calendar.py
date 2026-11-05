@@ -28,7 +28,6 @@ class WeatherCalendar(CoordinatorEntity, CalendarEntity):
         return {
             "weather_entity": options["weather_entity"],
             "forecast_updated": self.coordinator.updated.isoformat() if self.coordinator.updated else None,
-            "subscription_path": f"/api/weather_calendar/{self.coordinator.entry.entry_id}.ics" if options["public_feed"] else None,
         }
 
     @property

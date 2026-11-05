@@ -20,6 +20,11 @@
           "title_template": "Event title template (optional)",
           "description_template": "Event description template (optional)"
         }
+      },
+      "subscription": {
+        "title": "Weather calendar subscription",
+        "description": "Private subscription URL: {subscription_url}\n\nSave to activate this URL. Treat it as a password: anyone with it can read the weather calendar. External subscribers need an internet-accessible HTTPS address; if only a path is shown, prefix your external Home Assistant HTTPS origin. Rotating the token invalidates the previous URL when you save. Calendar clients may retain cached events.",
+        "data": {}
       }
     },
     "error": {
@@ -46,8 +51,14 @@
           "public_feed": "Enable public weather-only ICS subscription",
           "dashboard_details": "Include Open-Meteo home details and local-day fallback",
           "title_template": "Event title template (optional)",
-          "description_template": "Event description template (optional)"
+          "description_template": "Event description template (optional)",
+          "rotate_feed_token": "Rotate subscription token (invalidates the previous URL on save)"
         }
+      },
+      "subscription": {
+        "title": "Weather calendar subscription",
+        "description": "Private subscription URL: {subscription_url}\n\nSave to activate this URL. Treat it as a password: anyone with it can read the weather calendar. External subscribers need an internet-accessible HTTPS address; if only a path is shown, prefix your external Home Assistant HTTPS origin. Rotating the token invalidates the previous URL when you save. Calendar clients may retain cached events.",
+        "data": {}
       }
     },
     "error": {

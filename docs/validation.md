@@ -1,4 +1,19 @@
-# Release 1.4.0 validation
+# Release 1.5.0 validation
+
+Validated November 4, 2026 with Python 3.14.4 and Home Assistant 2026.10.4, using the pinned test requirements and synthetic fixtures. No household instance, credentials or subscription URLs were used.
+
+| Path | Evidence |
+| --- | --- |
+| HA integration suite | 18 passing cases: real config/options flows, native calendar and anonymous ICS, reload/removal/staleness, new token generation, enabled/disabled legacy migration, entry-ID rejection, independent entries, invalid/Unicode tokens and identical disabled/invalid 404 bodies |
+| Rotation lifecycle | Preview then cancel preserves the old URL; save revokes it even with reload delayed; normal reload keeps the new URL; rotate while disabled then re-enable preserves the replacement; event UIDs stay stable |
+| Non-disclosure | Tokens and subscription paths absent from entity attributes; explicit allowlisted diagnostics exclude entry data, IDs and URLs; ICS does not contain its feed token |
+| Formatter/coordinator | 10 formatter tests and 5 coordinator tests pass, including local midnight, source/supplement failures, DST, units and independent ICS parsing |
+| Migration | Version 1 minor 1 becomes minor 2 with a dedicated token; saved data/options and entry identity remain intact. Old entry-ID URLs intentionally return 404; users must replace external subscriptions |
+| Publishing gate | Official hassfest and HACS CI without validation ignores must pass on the release commit before publication |
+
+The automated HA suite exercises actual HA flow and HTTP infrastructure with mocked forecast providers. This release has not repeated the manual real-provider/browser smoke test below. Apple, Google and Outlook background refresh, a real HACS installation of 1.5.0 and production adoption have not been verified here. Token rotation cannot erase existing client copies. Protect HA config-entry storage and backups.
+
+## Previous release: 1.4.0
 
 Validated October 27, 2026. The isolated environment uses a sample London location, no household data and a localhost-only server. Screenshot: actual Home Assistant calendar event, not a mockup.
 
