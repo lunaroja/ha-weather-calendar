@@ -13,12 +13,10 @@ Self-hosted weather forecasts in the calendar app you already use. Choose a Home
 
 Requires Home Assistant **2026.10 or later** and an existing weather entity supporting daily forecasts. Its provider controls coverage, licensing and forecast horizon. No extra provider credentials are needed by this integration. Weather data comes from your selected provider; optional supplements use Open-Meteo internet APIs. Hosting the calendar yourself does not make the forecasts locally generated or cloud-free.
 
-1. In HACS, open the menu → **Custom repositories**. Add `https://github.com/lunaroja/ha-weather-calendar`, category **Integration** (or use the HACS badge).
-2. Download **Weather Calendar**, choosing the latest published release. Restart Home Assistant.
+1. Open **HACS** and search for **Weather Calendar**, or use the **Open in HACS** badge above.
+2. Open **Weather Calendar**, select **Download**, and choose the latest release. Restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration → Weather Calendar** (or the setup badge).
 4. Pick your daily forecast weather entity, calendar name and location label. Save. Your native `calendar` entity is immediately available in HA.
-
-Custom-repository releases are available independently of HACS default-catalog review. A catalog submission is not approval or default inclusion.
 
 Manual installation: copy only `custom_components/weather_calendar` from a [release](https://github.com/lunaroja/ha-weather-calendar/releases) into your HA `config/custom_components/` directory, then restart and follow steps 3–4. Do not copy repository tooling/tests into HA.
 
